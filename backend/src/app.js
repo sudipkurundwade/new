@@ -50,6 +50,16 @@ app.use(cors({
     // allow requests with no origin (e.g., Postman)
     if (!origin) return callback(null, true);
 
+    // Allow all local network IPs and Expo testing
+    if (
+      origin.startsWith('http://192.168.') ||
+      origin.startsWith('http://10.') ||
+      origin.startsWith('http://172.') ||
+      origin.startsWith('exp://')
+    ) {
+      return callback(null, true);
+    }
+
     if (allowedOrigins.indexOf(origin) === -1) {
       const msg = `CORS policy does not allow access from ${origin}`;
       return callback(new Error(msg), false);

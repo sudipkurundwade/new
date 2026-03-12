@@ -16,8 +16,17 @@ import path from "path";
 // --------------------------------------------------------------
 const ML_SERVER_URL = process.env.ML_SERVER_URL || "http://localhost:8000";
 
-// Supported crops for the new model
-const SUPPORTED_CROPS = ["Banana", "Chilli", "Radish", "Groundnut", "Cauliflower"];
+// Supported crops for the ML models:
+// - 5 custom YOLO trained crops
+// - 14 PlantVillage pretrained crops (EfficientNet-B0 + MobileNetV2)
+const SUPPORTED_CROPS = [
+  // YOLO custom trained
+  "Banana", "Chilli", "Radish", "Groundnut", "Cauliflower",
+  // PlantVillage pretrained (EfficientNet-B0 + MobileNetV2)
+  "Apple", "Blueberry", "Cherry", "Corn", "Grape", "Orange",
+  "Peach", "Pepper", "Potato", "Raspberry", "Soybean", "Squash",
+  "Strawberry", "Tomato"
+];
 
 // --------------------------------------------------------------
 // ✔ PREDICTION REQUEST TO LOCAL FASTAPI ML SERVER
@@ -244,6 +253,9 @@ export const detectDiseaseML = asyncHandler(async (req, res) => {
     res.json({
       success: true,
       message: isAiAnalyzed ? "Disease detected via AI analysis" : "Disease detected",
+      disease_name: prediction,
+      confidence: confidence,
+      crop_name: normalizedCrop,
       yield_estimation: mlData.yield_estimation || "N/A",
       details: mlData.details || {},
       videos,
@@ -281,7 +293,7 @@ export const detectDiseaseML = asyncHandler(async (req, res) => {
     // Check if ML server is not running
     if (error.code === "ECONNREFUSED" || error.message.includes("ECONNREFUSED")) {
       return res.status(503).json({
-        message: "ML server is not running. Please start it: cd crop_project && python app.py",
+        message: "ML server is not running. Please start it: cd ml_projet_models && python app.py",
         error: "ML_SERVER_OFFLINE",
       });
     }

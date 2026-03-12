@@ -38,7 +38,7 @@ export const startMLServer = async () => {
   if (!ready) {
     throw new Error(
       "Local ML server is not running. " +
-      "Please start it with: cd crop_project && python app.py"
+      "Please start it with: cd ml_projet_models && python app.py"
     );
   }
   console.log("Local ML server is ready.");

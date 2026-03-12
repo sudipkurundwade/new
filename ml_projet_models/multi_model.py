@@ -10,6 +10,16 @@ import zipfile
 import tempfile
 from PIL import Image
 
+# Maps user-friendly crop names (lowercase) to their PlantVillage class name prefixes.
+# This is needed because PlantVillage uses formats like "Corn_(maize)___Common_rust_"
+CROP_CLASS_MAP = {
+    "corn": "corn_(maize)",
+    "maize": "corn_(maize)",
+    "pepper": "pepper,_bell",
+    "bell pepper": "pepper,_bell",
+    "cherry": "cherry_(including_sour)",
+}
+
 class MultiModelEnsemble:
     def __init__(self, yolo_path, eff_path, mob_path, class_names_path):
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -153,7 +163,9 @@ class MultiModelEnsemble:
         final_winner = None
         if user_crop:
             user_crop_low = user_crop.lower()
-            filtered_results = [r for r in results if user_crop_low in r["class"].lower()]
+            # Map friendly crop name to PlantVillage class prefix (e.g. "corn" → "corn_(maize)")
+            mapped = CROP_CLASS_MAP.get(user_crop_low, user_crop_low)
+            filtered_results = [r for r in results if mapped in r["class"].lower() or user_crop_low in r["class"].lower()]
             if filtered_results:
                 final_winner = max(filtered_results, key=lambda x: x["confidence"])
         
